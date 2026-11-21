@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "tinacms dev -c \"next dev\"",
-    "build": "tinacms build -c \"next build\"",
-    "start": "next start",
+    "build": "tinacms build -c \"cross-env NODE_ENV=production next build\"",
+    "start": "npx serve out",
+    "preview": "npx wrangler pages dev out",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
@@ -22,6 +23,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "^16.4.0",
     "tailwindcss": "^4",

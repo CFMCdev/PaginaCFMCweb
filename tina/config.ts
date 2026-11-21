@@ -1,8 +1,13 @@
 import { defineConfig } from "tinacms";
 
+// Rama que usa TinaCMS para leer/escribir contenido.
+// Cloudflare inyecta CF_PAGES_BRANCH (Pages) o WORKERS_CI_BRANCH (Workers Builds);
+// Vercel inyecta VERCEL_GIT_COMMIT_REF. Sin ninguna de ellas, se usa "main".
 const branch =
   process.env.TINA_BRANCH ||
   process.env.VERCEL_GIT_COMMIT_REF ||
+  process.env.CF_PAGES_BRANCH ||
+  process.env.WORKERS_CI_BRANCH ||
   process.env.HEAD ||
   "main";
 
