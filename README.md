@@ -37,7 +37,7 @@ Abrí [http://localhost:3000](http://localhost:3000). TinaCMS levanta además su
 | `npm run dev` | Desarrollo con TinaCMS + Next.js |
 | `npm run build` | Build de producción (incluye la compilación de TinaCMS) |
 | `npm start` | Sirve el build estático (`out/`) en local |
-| `npm run preview` | Sirve `out/` con `wrangler pages dev` (aplica `public/_headers` como en producción) |
+| `npm run preview` | Sirve `out/` con `wrangler dev` (aplica `public/_headers` como en el Worker) |
 | `npm run lint` | ESLint sobre el código del proyecto |
 | `npm run typecheck` | Chequeo de tipos sin generar archivos |
 
