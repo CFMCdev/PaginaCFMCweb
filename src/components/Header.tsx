@@ -109,6 +109,15 @@ export function Header({
                 </a>
               </li>
             ))}
+            <li className="pt-2">
+              <a
+                href="#contacto"
+                onClick={() => setOpen(false)}
+                className="block w-full rounded-lg bg-emerald-600 px-5 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+              >
+                Conversemos
+              </a>
+            </li>
           </ul>
         </nav>
       )}

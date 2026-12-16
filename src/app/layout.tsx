@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { getSettings } from "@/lib/tina";
+import { getContact, getSettings } from "@/lib/tina";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,40 +13,164 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DEFAULT_TITLE = "CFMC WebCompany SpA";
+const DEFAULT_DESCRIPTION =
+  "Desarrollo de software, soluciones web, aplicaciones y consultoría tecnológica en Talca, Chile.";
+const GOOGLE_SITE_VERIFICATION = "QUtIQ4-A75RaQ1TI0rP_VRV_3lhrs-RrDdGGOjOpgDg";
+
+function getMetadataBase(): URL | undefined {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) return undefined;
+  try {
+    return new URL(raw);
+  } catch {
+    return undefined;
+  }
+}
+
 export async function generateMetadata(): Promise<Metadata> {
+  const metadataBase = getMetadataBase();
+
   try {
     const { data } = await getSettings();
+    const siteName = data.settings.siteName?.trim() || DEFAULT_TITLE;
+    const title = data.settings.metaTitle?.trim() || siteName;
+    const description =
+      data.settings.metaDescription?.trim() ||
+      data.settings.tagline?.trim() ||
+      DEFAULT_DESCRIPTION;
+
     return {
-      title: data.settings.metaTitle ?? data.settings.siteName,
-      description:
-        data.settings.metaDescription ?? data.settings.tagline ?? undefined,
+      metadataBase,
+      title,
+      description,
+      robots: {
+        index: true,
+        follow: true,
+      },
+      openGraph: {
+        type: "website",
+        locale: "es_CL",
+        siteName,
+        title,
+        description,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+      },
       verification: {
-        google: "QUtIQ4-A75RaQ1TI0rP_VRV_3lhrs-RrDdGGOjOpgDg",
+        google: GOOGLE_SITE_VERIFICATION,
       },
     };
   } catch {
     return {
-      title: "CFMC WebCompany SpA",
-      description:
-        "Desarrollo de software, soluciones web, aplicaciones y consultoría tecnológica en Talca, Chile.",
+      metadataBase,
+      title: DEFAULT_TITLE,
+      description: DEFAULT_DESCRIPTION,
+      robots: {
+        index: true,
+        follow: true,
+      },
+      openGraph: {
+        type: "website",
+        locale: "es_CL",
+        siteName: DEFAULT_TITLE,
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESCRIPTION,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESCRIPTION,
+      },
       verification: {
-        google: "QUtIQ4-A75RaQ1TI0rP_VRV_3lhrs-RrDdGGOjOpgDg",
+        google: GOOGLE_SITE_VERIFICATION,
       },
     };
   }
 }
 
-export default function RootLayout({
+async function getStructuredData(): Promise<Record<string, unknown>> {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+
+  try {
+    const [{ data: settingsData }, { data: contactData }] = await Promise.all([
+      getSettings(),
+      getContact(),
+    ]);
+
+    const socialUrls = (settingsData.settings.social ?? [])
+      .map((item) => item?.url?.trim())
+      .filter((url): url is string => Boolean(url));
+
+    return {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      name: settingsData.settings.siteName?.trim() || DEFAULT_TITLE,
+      description:
+        settingsData.settings.metaDescription?.trim() ||
+        settingsData.settings.tagline?.trim() ||
+        DEFAULT_DESCRIPTION,
+      ...(siteUrl ? { url: siteUrl } : {}),
+      ...(contactData.contact.email
+        ? { email: contactData.contact.email.trim() }
+        : {}),
+      ...(contactData.contact.phone
+        ? { telephone: contactData.contact.phone.trim() }
+        : {}),
+      ...(contactData.contact.address
+        ? {
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: contactData.contact.address.trim(),
+              addressLocality: "Talca",
+              addressRegion: "Región del Maule",
+              addressCountry: "CL",
+            },
+          }
+        : {}),
+      areaServed: {
+        "@type": "Country",
+        name: "Chile",
+      },
+      ...(socialUrls.length > 0 ? { sameAs: socialUrls } : {}),
+    };
+  } catch {
+    return {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      name: DEFAULT_TITLE,
+      description: DEFAULT_DESCRIPTION,
+      ...(siteUrl ? { url: siteUrl } : {}),
+      email: "cfmcwebcompany@gmail.com",
+      areaServed: {
+        "@type": "Country",
+        name: "Chile",
+      },
+    };
+  }
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const structuredData = await getStructuredData();
+  const safeJsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
   return (
     <html
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-200">
+      <body className="min-h-full flex flex-col bg-white text-gray-900">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd }}
+        />
         {children}
       </body>
     </html>

@@ -4,6 +4,8 @@ import { TinaField } from "./TinaField";
 import type { AboutQuery } from "@/tina/__generated__/types";
 
 export function AboutSection({ about }: { about: AboutQuery["about"] }) {
+  const aboutImage = about.image?.trim();
+
   return (
     <section
       id="sobre-nosotros"
@@ -68,6 +70,19 @@ export function AboutSection({ about }: { about: AboutQuery["about"] }) {
           </div>
 
           <div>
+            {aboutImage ? (
+              <TinaField data={about} field="image" className="mb-8">
+                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={aboutImage}
+                    alt={about.heading}
+                    className="h-64 w-full object-cover"
+                  />
+                </div>
+              </TinaField>
+            ) : null}
+
             <h3 className="text-xl font-semibold text-gray-900">
               Nuestros valores
             </h3>

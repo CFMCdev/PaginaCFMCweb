@@ -4,30 +4,64 @@ import { useState } from "react";
 import { PrivacyPolicyModal } from "./PrivacyPolicyModal";
 
 const FORMSPREE_ID = process.env.NEXT_PUBLIC_FORMSPREE_ID;
-const FALLBACK_EMAIL = "contactowebcfmcweb@gmail.com";
+const DEFAULT_CONTACT_EMAIL = "cfmcwebcompany@gmail.com";
 
 type Status = "idle" | "sending" | "success" | "error";
 
-function buildMailtoUrl(name: string, email: string, message: string) {
+function buildMailtoUrl(
+  targetEmail: string,
+  name: string,
+  email: string,
+  message: string
+) {
   const params = new URLSearchParams({
     subject: `Mensaje desde la web — ${name}`,
     body: `${message}\n\n—\nNombre: ${name}\nEmail: ${email}`,
   });
-  return `mailto:${FALLBACK_EMAIL}?${params.toString()}`;
+  return `mailto:${targetEmail}?${params.toString()}`;
 }
 
-export function ContactForm({ successMessage }: { successMessage?: string }) {
+export function ContactForm({
+  successMessage,
+  contactEmail,
+  onOpenPrivacyPolicy,
+}: {
+  successMessage?: string;
+  contactEmail?: string | null;
+  onOpenPrivacyPolicy?: () => void;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [acceptedPolicy, setAcceptedPolicy] = useState(false);
   const [acceptMarketing, setAcceptMarketing] = useState(false);
   const [showPolicy, setShowPolicy] = useState(false);
   const [error, setError] = useState("");
 
+  const resolvedEmail = contactEmail?.trim() || DEFAULT_CONTACT_EMAIL;
+
+  function handleReset() {
+    setName("");
+    setEmail("");
+    setMessage("");
+    setWebsite("");
+    setAcceptedPolicy(false);
+    setAcceptMarketing(false);
+    setError("");
+    setStatus("idle");
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    // Campo honeypot anti-spam: si un bot lo completa, evitamos enviar la solicitud.
+    if (website.trim() !== "") {
+      setStatus("success");
+      return;
+    }
+
     if (!acceptedPolicy) {
       setError("Debes aceptar la Política de Privacidad para continuar.");
       return;
@@ -36,7 +70,12 @@ export function ContactForm({ successMessage }: { successMessage?: string }) {
     setStatus("sending");
 
     if (!FORMSPREE_ID) {
-      window.location.href = buildMailtoUrl(name, email, message);
+      window.location.href = buildMailtoUrl(
+        resolvedEmail,
+        name,
+        email,
+        message
+      );
       setStatus("success");
       return;
     }
@@ -53,6 +92,7 @@ export function ContactForm({ successMessage }: { successMessage?: string }) {
           email,
           message,
           acceptMarketing: acceptMarketing ? "Sí" : "No",
+          _gotcha: website,
         }),
       });
 
@@ -61,7 +101,7 @@ export function ContactForm({ successMessage }: { successMessage?: string }) {
     } catch {
       setStatus("error");
       setError(
-        `No pudimos enviar tu mensaje. Intenta nuevamente o escríbenos directamente a ${FALLBACK_EMAIL}.`
+        `No pudimos enviar tu mensaje. Intenta nuevamente o escríbenos directamente a ${resolvedEmail}.`
       );
     }
   }
@@ -79,6 +119,7 @@ export function ContactForm({ successMessage }: { successMessage?: string }) {
           strokeWidth={1.5}
           stroke="currentColor"
           className="mx-auto h-12 w-12 text-emerald-600"
+          aria-hidden
         >
           <path
             strokeLinecap="round"
@@ -92,6 +133,13 @@ export function ContactForm({ successMessage }: { successMessage?: string }) {
         <p className="mt-2 text-sm text-emerald-700">
           Te contactaremos a la brevedad.
         </p>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="mt-5 inline-flex items-center rounded-lg border border-emerald-600 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
+        >
+          Enviar otro mensaje
+        </button>
       </div>
     );
   }
@@ -102,6 +150,19 @@ export function ContactForm({ successMessage }: { successMessage?: string }) {
   return (
     <>
       <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="hidden" aria-hidden="true">
+          <label htmlFor="contact-website">Sitio web</label>
+          <input
+            id="contact-website"
+            name="_gotcha"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
+
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label
@@ -175,11 +236,18 @@ export function ContactForm({ successMessage }: { successMessage?: string }) {
               He leído y acepto la{" "}
               <button
                 type="button"
-                onClick={() => setShowPolicy(true)}
+                onClick={() => {
+                  if (onOpenPrivacyPolicy) {
+                    onOpenPrivacyPolicy();
+                  } else {
+                    setShowPolicy(true);
+                  }
+                }}
                 className="font-medium text-emerald-600 underline hover:text-emerald-700"
               >
                 Política de Privacidad
               </button>{" "}
+              para el tratamiento de mis datos de contacto{" "}
               <span className="text-red-500">*</span>
             </span>
           </label>
@@ -214,8 +282,11 @@ export function ContactForm({ successMessage }: { successMessage?: string }) {
         </button>
       </form>
 
-      {showPolicy ? (
-        <PrivacyPolicyModal onClose={() => setShowPolicy(false)} />
+      {!onOpenPrivacyPolicy && showPolicy ? (
+        <PrivacyPolicyModal
+          onClose={() => setShowPolicy(false)}
+          contactEmail={resolvedEmail}
+        />
       ) : null}
     </>
   );

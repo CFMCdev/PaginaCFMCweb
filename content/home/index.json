@@ -2,7 +2,7 @@
   "badge": "Desarrollo de software · Talca, Chile",
   "title": "Transformamos ideas en soluciones digitales de alto impacto",
   "highlight": "soluciones digitales",
-  "description": "En CFMC WebCompany SPA diseñamos y desarrollamos software a medida, sitios web modernos y aplicaciones que impulsan el crecimiento de tu negocio. Tecnología de vanguardia al servicio de tu empresa.",
+  "description": "En CFMC WebCompany SpA diseñamos y desarrollamos software a medida, sitios web modernos y aplicaciones que impulsan el crecimiento de tu negocio. Tecnología de vanguardia al servicio de tu empresa.",
   "ctaPrimary": {
     "label": "Cotiza tu proyecto",
     "href": "#contacto"
@@ -14,12 +14,12 @@
   "heroImage": "",
   "stats": [
     {
-      "value": "0",
-      "label": "Proyectos entregados"
+      "value": "100%",
+      "label": "Desarrollo a medida"
     },
     {
-      "value": "100%",
-      "label": "Clientes satisfechos"
+      "value": "< 24h",
+      "label": "Tiempo de respuesta"
     },
     {
       "value": "24/7",

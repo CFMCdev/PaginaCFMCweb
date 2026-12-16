@@ -2,7 +2,21 @@
 
 import { useEffect } from "react";
 
-export function PrivacyPolicyModal({ onClose }: { onClose: () => void }) {
+export function PrivacyPolicyModal({
+  onClose,
+  companyName = "CFMC WebCompany SpA",
+  contactEmail = "cfmcwebcompany@gmail.com",
+  contactAddress,
+  contactCity,
+  onOpenCookiePreferences,
+}: {
+  onClose: () => void;
+  companyName?: string;
+  contactEmail?: string | null;
+  contactAddress?: string | null;
+  contactCity?: string | null;
+  onOpenCookiePreferences?: () => void;
+}) {
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -15,8 +29,15 @@ export function PrivacyPolicyModal({ onClose }: { onClose: () => void }) {
     };
   }, [onClose]);
 
+  const cleanCompany = companyName.trim();
+  const email = contactEmail?.trim() || "cfmcwebcompany@gmail.com";
+  const fullAddress = [contactAddress, contactCity].filter(Boolean).join(" — ");
+
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="privacy-policy-title"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
     >
@@ -25,12 +46,15 @@ export function PrivacyPolicyModal({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
-          <h2 className="text-xl font-bold text-gray-900">
-            Política de Privacidad
+          <h2
+            id="privacy-policy-title"
+            className="text-xl font-bold text-gray-900"
+          >
+            Política de Privacidad y Cookies
           </h2>
           <button
             type="button"
-            aria-label="Cerrar"
+            aria-label="Cerrar política de privacidad"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
           >
@@ -41,6 +65,7 @@ export function PrivacyPolicyModal({ onClose }: { onClose: () => void }) {
               strokeWidth={1.5}
               stroke="currentColor"
               className="h-5 w-5"
+              aria-hidden
             >
               <path
                 strokeLinecap="round"
@@ -53,107 +78,197 @@ export function PrivacyPolicyModal({ onClose }: { onClose: () => void }) {
 
         <div className="space-y-6 px-6 py-6 text-sm leading-relaxed text-gray-700">
           <p>
-            CFMC WebCompany SpA reconoce la importancia de proteger la
-            privacidad de la información que podamos obtener de nuestros
-            visitantes &ldquo;on-line&rdquo;. Por esta razón, nos comprometemos
-            a respetar la privacidad de los usuarios y garantizar el tratamiento
-            lícito de sus datos personales, todo esto en conformidad con la Ley
-            N° 21.719 sobre Protección de Datos Personales. A continuación
-            explicamos de qué forma manejamos la información que obtenemos sobre
-            usted en su visita a nuestra página web.
+            <strong>{cleanCompany}</strong> reconoce la importancia de proteger
+            la privacidad de las personas que visitan este sitio web. Nos
+            comprometemos a garantizar el tratamiento lícito, leal y transparente
+            de los datos personales conforme a la legislación chilena vigente
+            (Ley N° 19.628 modificada por la <strong>Ley N° 21.719</strong>{" "}
+            sobre Protección de Datos Personales y la{" "}
+            <strong>Ley N° 19.496</strong> en lo pertinente).
           </p>
 
           <div>
-            <h3 className="font-semibold text-gray-900">1. Datos Colectivos</h3>
-            <p className="mt-2">
-              Algunas páginas web de CFMC WebCompany almacenan ciertas partes de
-              información denominadas &ldquo;cookies&rdquo; en el PC del
-              visitante. Estas &ldquo;cookies&rdquo; se remiten solamente a la
-              página web que las almacenó cuando el usuario vuelve a acceder a
-              esa página web. Las &ldquo;cookies&rdquo; pueden decirnos cómo y
-              cuándo son visitadas las páginas web y por cuánta gente. Esta
-              tecnología no almacena información personal identificable; la
-              información se obtiene de forma agregada, no identificable. Con la
-              información que obtenemos mediante esta tecnología, esperamos
-              mejorar nuestras páginas web.
-            </p>
-          </div>
-
-          <div>
             <h3 className="font-semibold text-gray-900">
-              2. Información Personal Identificable
+              1. Responsable del Tratamiento
             </h3>
-            <p className="mt-2">
-              CFMC WebCompany almacena información personal identificable, como
-              nombre, organización, dirección de correo electrónico y similar,
-              solo con el consentimiento libre, específico e informado del
-              visitante a la página web. Los datos recopilados mediante
-              nuestros formularios de contacto se tratarán exclusivamente para
-              responder a sus consultas y requerimientos, salvo que el usuario
-              haya consentido de forma expresa y voluntaria la recepción de
-              comunicaciones técnicas o novedades institucionales.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-900">
-              3. Enlaces con otras Páginas Web
-            </h3>
-            <p className="mt-2">
-              Como servicio de valor añadido a nuestros visitantes, CFMC
-              WebCompany ofrece enlaces con otras páginas web. Intentamos
-              seleccionar cuidadosamente las páginas web que creemos son útiles
-              y cumplen nuestros altos estándares. Sin embargo, debido a que las
-              páginas web cambian muy rápidamente, no podemos garantizar estos
-              estándares en todos los enlaces a páginas web que proporcionamos,
-              ni aceptar responsabilidad alguna del contenido de las páginas web
-              externas a CFMC WebCompany.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-900">4. Cambios</h3>
-            <p className="mt-2">
-              Cualquier cambio en esta política de privacidad será comunicado
-              oportunamente en esta misma página web.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-900">
-              5. Derechos de los Usuarios
-            </h3>
-            <ul className="mt-2 space-y-3">
+            <ul className="mt-2 space-y-1 text-gray-600">
               <li>
-                <strong>Acceso:</strong> Solicitar información sobre los datos
-                relativos a su persona, su procedencia y destinatario, el
-                propósito del tratamiento y la individualización de las personas
-                u organismos a los cuales sus datos son transmitidos
-                regularmente.
+                <strong>Razón social:</strong> {cleanCompany}
               </li>
+              {fullAddress ? (
+                <li>
+                  <strong>Domicilio:</strong> {fullAddress}
+                </li>
+              ) : null}
               <li>
-                <strong>Rectificación:</strong> Solicitar la modificación o
-                rectificación de sus datos personales cuando ellos sean
-                erróneos, inexactos, equívocos o incompletos.
-              </li>
-              <li>
-                <strong>Supresión:</strong> Solicitar la eliminación o
-                cancelación de sus datos personales cuando su almacenamiento
-                carezca de fundamento legal o se encuentren caducos, salvo que
-                concurra alguna excepción legal.
-              </li>
-              <li>
-                <strong>Oposición:</strong> Oponerse a que sus datos personales
-                sean utilizados para fines de publicidad, investigación de
-                mercado o comunicaciones institucionales.
-              </li>
-              <li>
-                <strong>Plazo de atención:</strong> Las solicitudes de
-                ejercicio de derechos serán gestionadas y respondidas en un
-                plazo máximo de 15 días hábiles a través de nuestros canales
-                oficiales de contacto.
+                <strong>Correo de contacto y privacidad:</strong>{" "}
+                <a
+                  href={`mailto:${email}`}
+                  className="font-medium text-emerald-600 underline hover:text-emerald-700"
+                >
+                  {email}
+                </a>
               </li>
             </ul>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-gray-900">
+              2. Datos Recopilados, Finalidad y Base de Licitud
+            </h3>
+            <p className="mt-2">
+              Recopilamos los datos personales que entregas voluntariamente en
+              el formulario de contacto (nombre, correo electrónico y contenido
+              de tu consulta):
+            </p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">
+              <li>
+                <strong>Atención de consultas y cotizaciones:</strong> usamos
+                tus datos para responder tus solicitudes y preparar propuestas
+                técnicas o comerciales (base de licitud: consentimiento expreso
+                y ejecución de medidas precontractuales solicitadas por el
+                titular).
+              </li>
+              <li>
+                <strong>Comunicaciones técnicas o comerciales (opcional):</strong>{" "}
+                solo si marcas libremente la casilla correspondiente, podremos
+                enviarte novedades de nuestros servicios (base de licitud:
+                consentimiento libre, específico e informado, revocable en
+                cualquier momento según el Art. 28 B de la Ley N° 19.496).
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-gray-900">
+              3. Uso de Cookies y Gestión del Consentimiento
+            </h3>
+            <p className="mt-2">
+              Este sitio emplea <strong>cookies técnicas necesarias</strong>{" "}
+              para su funcionamiento básico y para almacenar tu preferencia de
+              consentimiento. Las cookies no esenciales (analíticas o de
+              marketing) permanecen <strong>desactivadas por defecto</strong> y
+              solo se activan cuando otorgas tu consentimiento explícito. Puedes
+              modificar o revocar tu preferencia en cualquier momento.
+            </p>
+            {onOpenCookiePreferences ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenCookiePreferences();
+                }}
+                className="mt-3 inline-flex items-center rounded-lg border border-emerald-600 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
+              >
+                Administrar preferencias de cookies
+              </button>
+            ) : null}
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-gray-900">
+              4. Proveedores Tecnológicos y Transferencia Internacional
+            </h3>
+            <p className="mt-2">
+              Para entregar el sitio de forma segura y gestionar los mensajes
+              del formulario de contacto utilizamos infraestructura y servicios
+              tecnológicos de terceros (como Cloudflare para la publicación web
+              y Formspree para el envío de formularios), cuyos servidores pueden
+              ubicarse fuera de Chile. Adoptamos resguardos contractuales y
+              técnicos razonables para proteger la confidencialidad e integridad
+              de la información. No vendemos ni comercializamos tus datos
+              personales.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-gray-900">
+              5. Plazo de Conservación
+            </h3>
+            <p className="mt-2">
+              Conservamos tus datos únicamente durante el tiempo necesario para
+              atender tu consulta, mantener una eventual relación contractual o
+              cumplir obligaciones legales aplicables, tras lo cual serán
+              eliminados o anonimizados de forma segura.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-gray-900">
+              6. Derechos de los Titulares (Ley N° 21.719)
+            </h3>
+            <p className="mt-2">
+              Puedes ejercer en forma gratuita los siguientes derechos
+              escribiendo a{" "}
+              <a
+                href={`mailto:${email}`}
+                className="font-medium text-emerald-600 underline hover:text-emerald-700"
+              >
+                {email}
+              </a>
+              :
+            </p>
+            <ul className="mt-2 space-y-2.5">
+              <li>
+                <strong>Acceso:</strong> confirmar si tratamos tus datos
+                personales y obtener información sobre su origen, finalidad,
+                destinatarios y período de conservación.
+              </li>
+              <li>
+                <strong>Rectificación:</strong> solicitar la corrección de datos
+                inexactos, desactualizados o incompletos.
+              </li>
+              <li>
+                <strong>Supresión:</strong> pedir la eliminación de tus datos
+                cuando ya no sean necesarios para la finalidad que motivó su
+                recolección, revoques tu consentimiento o carezcan de base
+                legal.
+              </li>
+              <li>
+                <strong>Oposición:</strong> oponerte al tratamiento de tus datos
+                en los casos establecidos por la ley, incluyendo comunicaciones
+                comerciales o publicitarias.
+              </li>
+              <li>
+                <strong>Portabilidad:</strong> solicitar una copia de los datos
+                que nos proporcionaste en un formato estructurado, genérico y
+                legible por máquina, o su transmisión a otro responsable cuando
+                sea técnicamente procedente.
+              </li>
+              <li>
+                <strong>Bloqueo temporal:</strong> solicitar la suspensión
+                temporal del tratamiento mientras se resuelve una solicitud de
+                rectificación, supresión u oposición.
+              </li>
+              <li>
+                <strong>Revocación del consentimiento:</strong> retirar tu
+                consentimiento en cualquier momento con la misma facilidad con
+                que fue otorgado, sin afectar la licitud del tratamiento previo.
+              </li>
+            </ul>
+            <p className="mt-3 text-gray-600">
+              <strong>Plazos de respuesta y reclamo:</strong> responderemos tus
+              solicitudes en un plazo máximo de{" "}
+              <strong>30 días corridos</strong> (prorrogable excepcionalmente
+              por 30 días adicionales en casos complejos, previo aviso). Las
+              solicitudes de <strong>bloqueo temporal</strong> serán resueltas
+              en un plazo máximo de <strong>2 días hábiles</strong>. Además,
+              tienes derecho a reclamar ante la{" "}
+              <strong>Agencia de Protección de Datos Personales</strong> en caso
+              de incumplimiento.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-gray-900">
+              7. Enlaces Externos y Actualizaciones
+            </h3>
+            <p className="mt-2">
+              Este sitio puede contener enlaces a páginas de terceros respecto
+              de las cuales {cleanCompany} no controla sus prácticas de
+              privacidad. Cualquier actualización a esta política será publicada
+              oportunamente en este mismo sitio web.
+            </p>
           </div>
         </div>
 

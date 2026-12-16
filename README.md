@@ -80,7 +80,7 @@ Abrí [http://localhost:3000](http://localhost:3000). TinaCMS levanta además su
 
 ## Formulario de contacto
 
-Los mensajes llegan al correo **contactowebcfmcweb@gmail.com** a través de [Formspree](https://formspree.io).
+Los mensajes llegan al correo **cfmcwebcompany@gmail.com** a través de [Formspree](https://formspree.io).
 
 1. Creá una cuenta gratis en Formspree usando ese correo.
 2. Creá un formulario nuevo; Formspree te da un ID (aparece en la URL: `https://formspree.io/f/ABC123xyz`).
@@ -92,7 +92,7 @@ Los mensajes llegan al correo **contactowebcfmcweb@gmail.com** a través de [For
 
 4. Reiniciá el servidor de desarrollo.
 
-Mientras esa variable no esté definida, el formulario abre el cliente de correo del visitante con destino a `contactowebcfmcweb@gmail.com` (funciona como respaldo, sin configuración).
+Mientras esa variable no esté definida, el formulario abre el cliente de correo del visitante con destino al correo configurado en TinaCMS (`cfmcwebcompany@gmail.com`, funciona como respaldo sin configuración).
 
 > Nota: el plan gratuito de Formspree envía copias de cada envío para activar el formulario. La primera vez que llegue un mensaje hay que confirmar el correo.
 
@@ -103,12 +103,13 @@ Mientras esa variable no esté definida, el formulario abre el cliente de correo
 
 El contenido vive en `content/` como JSON: cada cambio editado desde el CMS queda como commit en git, así que el texto del sitio está versionado junto al código.
 
-## Campos reservados en el CMS
+## Campos de imágenes opcionales en el CMS
 
-Estos campos existen en el esquema (`tina/config.ts`) pero hoy no se renderizan en la página. Están pensados para usarlos más adelante sin tocar el código:
+Estos campos están conectados en los componentes y se muestran automáticamente cuando subes una imagen desde `/admin`:
 
-- `home.heroImage` — imagen/banner del hero.
-- `about.image` — imagen de la sección Sobre Nosotros.
+- `settings.logo` — logo en el encabezado (si está vacío muestra el ícono "C").
+- `home.heroImage` — imagen/banner lateral en la sección Hero.
+- `about.image` — imagen en la sección Sobre Nosotros.
 
 ## Deploy (Cloudflare Pages)
 
