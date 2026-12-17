@@ -9,20 +9,207 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #1a1a2e;
+  --foreground: #0f172a;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 5.25rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background-color: rgba(16, 185, 129, 0.2);
+  background-color: rgba(5, 150, 105, 0.18);
+  color: #022c22;
+}
+
+.bg-grid-emerald {
+  background-image:
+    linear-gradient(to right, rgba(6, 78, 59, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 78, 59, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-grid-dark-emerald {
+  background-image:
+    linear-gradient(to right, rgba(52, 211, 153, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* --- Animaciones de lluvia de tecnologías --- */
+@keyframes tech-rain-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--rain-opacity, 0.5);
+  }
+  88% {
+    opacity: var(--rain-opacity, 0.5);
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes tech-rain-sway {
+  0%,
+  100% {
+    transform: translate3d(calc(var(--rain-sway, 20px) * -1), 0, 0)
+      rotate(calc(var(--rain-rot, 12deg) * -1));
+  }
+  50% {
+    transform: translate3d(var(--rain-sway, 20px), 0, 0)
+      rotate(var(--rain-rot, 12deg));
+  }
+}
+
+.tech-rain-drop {
+  will-change: transform, opacity;
+  animation-name: tech-rain-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.tech-rain-sway {
+  will-change: transform;
+  animation-name: tech-rain-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* --- Animaciones premium de interfaz --- */
+@keyframes hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes pulse-line {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.animate-hero-enter {
+  animation: hero-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-delay-1 {
+  animation-delay: 80ms;
+}
+
+.animate-hero-delay-2 {
+  animation-delay: 160ms;
+}
+
+.animate-hero-delay-3 {
+  animation-delay: 240ms;
+}
+
+.animate-hero-delay-4 {
+  animation-delay: 320ms;
+}
+
+.animate-float-slow {
+  animation: float-slow 6.5s ease-in-out infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.24),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-shine:hover::after {
+  animation: shimmer-sweep 0.85s ease-out;
+}
+
+.animate-pulse-line {
+  animation: pulse-line 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-rain-drop,
+  .tech-rain-sway {
+    animation: none !important;
+    display: none;
+  }
+
+  .animate-hero-enter,
+  .animate-float-slow,
+  .animate-marquee,
+  .animate-pulse-line,
+  .btn-shine:hover::after {
+    animation: none !important;
+  }
 }

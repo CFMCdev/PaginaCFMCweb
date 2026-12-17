@@ -258,47 +258,66 @@ export function CookieBanner({
       {!savedConsent && !preferencesOpen ? (
         <aside
           aria-label="Aviso de cookies"
-          className="fixed inset-x-0 bottom-0 z-[90] border-t border-gray-200 bg-white/95 shadow-2xl backdrop-blur-md"
+          className="fixed inset-x-0 bottom-0 z-[90] p-4 sm:p-5"
         >
-          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-3xl text-sm leading-relaxed text-gray-700">
-              <p className="font-semibold text-gray-900">
-                Tu privacidad y uso de cookies (Ley N° 21.719)
-              </p>
-              <p className="mt-1 text-gray-600">
-                Utilizamos cookies técnicas necesarias para el funcionamiento
-                del sitio. Las cookies opcionales de analítica o marketing solo
-                se activarán si las aceptas expresamente. Puedes rechazarlas o
-                configurarlas en cualquier momento.{" "}
-                <button
-                  type="button"
-                  onClick={onOpenPrivacyPolicy}
-                  className="font-medium text-emerald-600 underline hover:text-emerald-700"
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 rounded-2xl border border-emerald-950/15 bg-white/95 px-6 py-5 shadow-2xl shadow-emerald-950/20 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex max-w-3xl items-start gap-3.5 text-sm leading-relaxed text-slate-600">
+              <span className="mt-0.5 hidden h-9 w-9 flex-none items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 sm:flex">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.6}
+                  stroke="currentColor"
+                  className="h-5 w-5"
+                  aria-hidden
                 >
-                  Ver Política de Privacidad
-                </button>
-              </p>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
+                  />
+                </svg>
+              </span>
+              <div>
+                <p className="font-bold text-slate-900">
+                  Tu privacidad y uso de cookies (Ley N° 21.719)
+                </p>
+                <p className="mt-1 text-slate-600">
+                  Utilizamos cookies técnicas necesarias para el funcionamiento
+                  del sitio. Las cookies opcionales de analítica o marketing
+                  solo se activarán si las aceptas expresamente. Puedes
+                  rechazarlas o configurarlas en cualquier momento.{" "}
+                  <button
+                    type="button"
+                    onClick={onOpenPrivacyPolicy}
+                    className="font-semibold text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-800"
+                  >
+                    Ver Política de Privacidad
+                  </button>
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 lg:flex-none">
               <button
                 type="button"
                 onClick={handleRejectAll}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50"
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50"
               >
                 Rechazar no esenciales
               </button>
               <button
                 type="button"
                 onClick={onOpenPreferences}
-                className="rounded-lg border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
+                className="rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
               >
                 Configurar
               </button>
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-700/20 transition-all hover:from-emerald-700 hover:to-teal-800"
               >
                 Aceptar todas
               </button>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { sanitizeEmailHref } from "@/lib/security";
 
 export function PrivacyPolicyModal({
   onClose,
   companyName = "CFMC WebCompany SpA",
-  contactEmail = "cfmcwebcompany@gmail.com",
+  contactEmail = "contactocfmcweb@gmail.com",
   contactAddress,
   contactCity,
   onOpenCookiePreferences,
@@ -30,7 +31,8 @@ export function PrivacyPolicyModal({
   }, [onClose]);
 
   const cleanCompany = companyName.trim();
-  const email = contactEmail?.trim() || "cfmcwebcompany@gmail.com";
+  const email = contactEmail?.trim() || "contactocfmcweb@gmail.com";
+  const emailHref = sanitizeEmailHref(email) ?? "mailto:contactocfmcweb@gmail.com";
   const fullAddress = [contactAddress, contactCity].filter(Boolean).join(" — ");
 
   return (
@@ -38,20 +40,25 @@ export function PrivacyPolicyModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="privacy-policy-title"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white shadow-2xl"
+        className="relative max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
-          <h2
-            id="privacy-policy-title"
-            className="text-xl font-bold text-gray-900"
-          >
-            Política de Privacidad y Cookies
-          </h2>
+          <div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+              Ley N° 21.719 · Protección de Datos Personales
+            </p>
+            <h2
+              id="privacy-policy-title"
+              className="mt-0.5 text-xl font-bold text-gray-900"
+            >
+              Política de Privacidad y Cookies
+            </h2>
+          </div>
           <button
             type="button"
             aria-label="Cerrar política de privacidad"
@@ -79,8 +86,9 @@ export function PrivacyPolicyModal({
         <div className="space-y-6 px-6 py-6 text-sm leading-relaxed text-gray-700">
           <p>
             <strong>{cleanCompany}</strong> reconoce la importancia de proteger
-            la privacidad de las personas que visitan este sitio web. Nos
-            comprometemos a garantizar el tratamiento lícito, leal y transparente
+            la privacidad de las personas que visitan este sitio web y de los
+            clientes corporativos que confían en nuestras soluciones digitales.
+            Garantizamos el tratamiento lícito, leal, proporcional y transparente
             de los datos personales conforme a la legislación chilena vigente
             (Ley N° 19.628 modificada por la <strong>Ley N° 21.719</strong>{" "}
             sobre Protección de Datos Personales y la{" "}
@@ -103,7 +111,7 @@ export function PrivacyPolicyModal({
               <li>
                 <strong>Correo de contacto y privacidad:</strong>{" "}
                 <a
-                  href={`mailto:${email}`}
+                  href={emailHref}
                   className="font-medium text-emerald-600 underline hover:text-emerald-700"
                 >
                   {email}
@@ -167,7 +175,38 @@ export function PrivacyPolicyModal({
 
           <div>
             <h3 className="font-semibold text-gray-900">
-              4. Proveedores Tecnológicos y Transferencia Internacional
+              4. Servicios B2B, Rol de Encargado de Tratamiento y Seguridad
+              Proactiva
+            </h3>
+            <p className="mt-2">
+              Mientras que respecto de este sitio web {cleanCompany} actúa como{" "}
+              <strong>responsable del tratamiento</strong>, en los proyectos de
+              desarrollo de software a medida, mantención o alojamiento cloud
+              contratados por clientes empresariales podemos actuar como{" "}
+              <strong>encargado de tratamiento</strong>. En dichos casos:
+            </p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">
+              <li>
+                Tratamos los datos personales exclusivamente bajo las
+                instrucciones documentadas y para las finalidades definidas por
+                el cliente responsable.
+              </li>
+              <li>
+                Aplicamos estrictos deberes de confidencialidad, principio de
+                minimización de datos y privacidad desde el diseño.
+              </li>
+              <li>
+                Implementamos medidas técnicas y organizativas de seguridad
+                proactiva: cifrado en tránsito (HTTPS/HSTS), cabeceras de
+                seguridad HTTP/CSP, validación y sanitización de entradas,
+                aislamiento de secretos y control de accesos.
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-gray-900">
+              5. Proveedores Tecnológicos y Transferencia Internacional
             </h3>
             <p className="mt-2">
               Para entregar el sitio de forma segura y gestionar los mensajes
@@ -183,7 +222,7 @@ export function PrivacyPolicyModal({
 
           <div>
             <h3 className="font-semibold text-gray-900">
-              5. Plazo de Conservación
+              6. Plazo de Conservación
             </h3>
             <p className="mt-2">
               Conservamos tus datos únicamente durante el tiempo necesario para
@@ -195,13 +234,13 @@ export function PrivacyPolicyModal({
 
           <div>
             <h3 className="font-semibold text-gray-900">
-              6. Derechos de los Titulares (Ley N° 21.719)
+              7. Derechos de los Titulares (Ley N° 21.719)
             </h3>
             <p className="mt-2">
               Puedes ejercer en forma gratuita los siguientes derechos
               escribiendo a{" "}
               <a
-                href={`mailto:${email}`}
+                href={emailHref}
                 className="font-medium text-emerald-600 underline hover:text-emerald-700"
               >
                 {email}
@@ -261,7 +300,7 @@ export function PrivacyPolicyModal({
 
           <div>
             <h3 className="font-semibold text-gray-900">
-              7. Enlaces Externos y Actualizaciones
+              8. Enlaces Externos y Actualizaciones
             </h3>
             <p className="mt-2">
               Este sitio puede contener enlaces a páginas de terceros respecto
@@ -276,7 +315,7 @@ export function PrivacyPolicyModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+            className="rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
           >
             Cerrar
           </button>

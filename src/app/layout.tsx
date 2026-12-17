@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { getContact, getSettings } from "@/lib/tina";
+import {
+  sanitizeHref,
+  sanitizeImageSrc,
+  serializeSafeJsonLd,
+} from "@/lib/security";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,15 +19,22 @@ const geistMono = Geist_Mono({
 });
 
 const DEFAULT_TITLE = "CFMC WebCompany SpA";
+const DEFAULT_LOGO = "/uploads/cfmc-logo.jpg";
 const DEFAULT_DESCRIPTION =
   "Desarrollo de software, soluciones web, aplicaciones y consultoría tecnológica en Talca, Chile.";
-const GOOGLE_SITE_VERIFICATION = "QUtIQ4-A75RaQ1TI0rP_VRV_3lhrs-RrDdGGOjOpgDg";
+const GOOGLE_SITE_VERIFICATION =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
+  "QUtIQ4-A75RaQ1TI0rP_VRV_3lhrs-RrDdGGOjOpgDg";
 
 function getMetadataBase(): URL | undefined {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (!raw) return undefined;
   try {
-    return new URL(raw);
+    const parsed = new URL(raw);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed;
+    }
+    return undefined;
   } catch {
     return undefined;
   }
@@ -34,6 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     const { data } = await getSettings();
     const siteName = data.settings.siteName?.trim() || DEFAULT_TITLE;
+    const logoSrc = sanitizeImageSrc(data.settings.logo) ?? DEFAULT_LOGO;
     const title = data.settings.metaTitle?.trim() || siteName;
     const description =
       data.settings.metaDescription?.trim() ||
@@ -54,15 +67,17 @@ export async function generateMetadata(): Promise<Metadata> {
         siteName,
         title,
         description,
+        images: [{ url: logoSrc, alt: siteName }],
       },
       twitter: {
         card: "summary_large_image",
         title,
         description,
+        images: [logoSrc],
       },
-      verification: {
-        google: GOOGLE_SITE_VERIFICATION,
-      },
+      verification: GOOGLE_SITE_VERIFICATION
+        ? { google: GOOGLE_SITE_VERIFICATION }
+        : undefined,
     };
   } catch {
     return {
@@ -79,21 +94,23 @@ export async function generateMetadata(): Promise<Metadata> {
         siteName: DEFAULT_TITLE,
         title: DEFAULT_TITLE,
         description: DEFAULT_DESCRIPTION,
+        images: [{ url: DEFAULT_LOGO, alt: DEFAULT_TITLE }],
       },
       twitter: {
         card: "summary_large_image",
         title: DEFAULT_TITLE,
         description: DEFAULT_DESCRIPTION,
+        images: [DEFAULT_LOGO],
       },
-      verification: {
-        google: GOOGLE_SITE_VERIFICATION,
-      },
+      verification: GOOGLE_SITE_VERIFICATION
+        ? { google: GOOGLE_SITE_VERIFICATION }
+        : undefined,
     };
   }
 }
 
 async function getStructuredData(): Promise<Record<string, unknown>> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const siteUrl = getMetadataBase()?.toString();
 
   try {
     const [{ data: settingsData }, { data: contactData }] = await Promise.all([
@@ -102,8 +119,8 @@ async function getStructuredData(): Promise<Record<string, unknown>> {
     ]);
 
     const socialUrls = (settingsData.settings.social ?? [])
-      .map((item) => item?.url?.trim())
-      .filter((url): url is string => Boolean(url));
+      .map((item) => sanitizeHref(item?.url, ""))
+      .filter((url) => url.startsWith("https://") || url.startsWith("http://"));
 
     return {
       "@context": "https://schema.org",
@@ -144,7 +161,7 @@ async function getStructuredData(): Promise<Record<string, unknown>> {
       name: DEFAULT_TITLE,
       description: DEFAULT_DESCRIPTION,
       ...(siteUrl ? { url: siteUrl } : {}),
-      email: "cfmcwebcompany@gmail.com",
+      email: "contactocfmcweb@gmail.com",
       areaServed: {
         "@type": "Country",
         name: "Chile",
@@ -159,7 +176,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const structuredData = await getStructuredData();
-  const safeJsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+  const safeJsonLd = serializeSafeJsonLd(structuredData);
 
   return (
     <html

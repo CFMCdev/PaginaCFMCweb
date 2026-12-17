@@ -2,6 +2,8 @@
 
 import { TinaField } from "./TinaField";
 import { ContactForm } from "./ContactForm";
+import { Reveal } from "./Reveal";
+import { sanitizeEmailHref, sanitizePhoneHref } from "@/lib/security";
 import type { ContactQuery } from "@/tina/__generated__/types";
 
 const infoIcons: Record<string, React.ReactNode> = {
@@ -48,12 +50,12 @@ function InfoItem({
 }) {
   return (
     <div className="flex items-start gap-4">
-      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-500/15 text-emerald-300">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
-          strokeWidth={1.5}
+          strokeWidth={1.6}
           stroke="currentColor"
           className="h-5 w-5"
           aria-hidden
@@ -61,17 +63,21 @@ function InfoItem({
           {infoIcons[icon]}
         </svg>
       </span>
-      <div>
-        <p className="text-sm font-medium text-gray-500">{label}</p>
+      <div className="min-w-0">
+        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300/80">
+          {label}
+        </p>
         {href ? (
           <a
             href={href}
-            className="mt-0.5 inline-block text-gray-900 transition-colors hover:text-emerald-600"
+            className="mt-1 inline-block break-all text-sm font-medium text-white transition-colors hover:text-emerald-300"
           >
             {value}
           </a>
         ) : (
-          <p className="mt-0.5 text-gray-900">{value}</p>
+          <p className="mt-1 text-sm leading-relaxed text-emerald-50/90">
+            {value}
+          </p>
         )}
       </div>
     </div>
@@ -80,84 +86,133 @@ function InfoItem({
 
 export function ContactSection({
   contact,
+  hasOpenedPolicy,
   onOpenPrivacyPolicy,
 }: {
   contact: ContactQuery["contact"];
+  hasOpenedPolicy?: boolean;
   onOpenPrivacyPolicy?: () => void;
 }) {
-  const cleanPhone = contact.phone?.replace(/[^\d+]/g, "");
+  const phoneHref = sanitizePhoneHref(contact.phone);
   const cleanEmail = contact.email?.trim();
+  const emailHref = sanitizeEmailHref(cleanEmail);
 
   return (
     <section id="contacto" className="bg-white py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-5 lg:gap-16">
-          <div className="lg:col-span-2">
-            <span className="text-sm font-semibold uppercase tracking-widest text-emerald-600">
+      <div className="relative z-20 mx-auto max-w-6xl px-6">
+        <Reveal>
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
               Contacto
             </span>
-            <TinaField data={contact} field="heading" className="mt-3">
-              <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+            <TinaField data={contact} field="heading" className="mt-4">
+              <h2 className="text-3xl font-bold tracking-[-0.025em] text-slate-950 sm:text-4xl">
                 {contact.heading}
               </h2>
             </TinaField>
             {contact.intro ? (
-              <TinaField data={contact} field="intro" className="mt-5">
-                <p className="leading-relaxed text-gray-600">{contact.intro}</p>
+              <TinaField data={contact} field="intro" className="mt-4">
+                <p className="text-lg leading-relaxed text-slate-600">
+                  {contact.intro}
+                </p>
               </TinaField>
             ) : null}
+          </div>
+        </Reveal>
 
-            <div className="mt-10 space-y-6">
-              {contact.address ? (
-                <TinaField data={contact} field="address">
-                  <InfoItem
-                    icon="address"
-                    label="Dirección"
-                    value={`${contact.address}${contact.city ? ` — ${contact.city}` : ""}`}
-                  />
-                </TinaField>
-              ) : null}
-              {contact.phone ? (
-                <TinaField data={contact} field="phone">
-                  <InfoItem
-                    icon="phone"
-                    label="Teléfono"
-                    value={contact.phone}
-                    href={cleanPhone ? `tel:${cleanPhone}` : undefined}
-                  />
-                </TinaField>
-              ) : null}
-              {cleanEmail ? (
-                <TinaField data={contact} field="email">
-                  <InfoItem
-                    icon="email"
-                    label="Correo"
-                    value={cleanEmail}
-                    href={`mailto:${cleanEmail}`}
-                  />
-                </TinaField>
-              ) : null}
-              {contact.schedule ? (
-                <TinaField data={contact} field="schedule">
-                  <InfoItem
-                    icon="schedule"
-                    label="Horario"
-                    value={contact.schedule}
-                  />
-                </TinaField>
-              ) : null}
+        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+          <Reveal className="lg:col-span-5" delay={60}>
+            <div className="relative h-full overflow-hidden rounded-2xl border border-emerald-900/40 bg-[#04231c] p-7 text-white shadow-xl shadow-emerald-950/15 sm:p-9">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-emerald-400/15 blur-3xl"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-20 -left-12 h-52 w-52 rounded-full bg-teal-400/10 blur-3xl"
+            />
+
+            <div className="relative flex h-full flex-col justify-between">
+              <div>
+                <h3 className="text-xl font-bold tracking-tight text-white">
+                  Información directa
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-emerald-100/75">
+                  Escríbenos o llámanos para agendar una reunión de diagnóstico
+                  sin compromiso.
+                </p>
+
+                <div className="mt-8 space-y-6">
+                  {contact.address ? (
+                    <TinaField data={contact} field="address">
+                      <InfoItem
+                        icon="address"
+                        label="Dirección"
+                        value={`${contact.address}${contact.city ? ` — ${contact.city}` : ""}`}
+                      />
+                    </TinaField>
+                  ) : null}
+                  {contact.phone ? (
+                    <TinaField data={contact} field="phone">
+                      <InfoItem
+                        icon="phone"
+                        label="Teléfono"
+                        value={contact.phone}
+                        href={phoneHref}
+                      />
+                    </TinaField>
+                  ) : null}
+                  {cleanEmail ? (
+                    <TinaField data={contact} field="email">
+                      <InfoItem
+                        icon="email"
+                        label="Correo"
+                        value={cleanEmail}
+                        href={emailHref}
+                      />
+                    </TinaField>
+                  ) : null}
+                  {contact.schedule ? (
+                    <TinaField data={contact} field="schedule">
+                      <InfoItem
+                        icon="schedule"
+                        label="Horario"
+                        value={contact.schedule}
+                      />
+                    </TinaField>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="mt-10 rounded-xl border border-emerald-400/20 bg-white/[0.05] px-4 py-3.5 text-xs leading-relaxed text-emerald-100/85">
+                <span className="font-semibold text-emerald-300">
+                  Compromiso de respuesta:
+                </span>{" "}
+                contestamos todas las consultas dentro de las próximas 24 horas
+                hábiles.
+              </div>
             </div>
           </div>
+          </Reveal>
 
-          <div className="lg:col-span-3">
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-6 sm:p-8">
+          <Reveal className="lg:col-span-7" delay={140}>
+            <div className="h-full rounded-2xl border border-emerald-950/10 bg-white p-7 shadow-xl shadow-emerald-950/[0.05] sm:p-9">
+              <div className="mb-6 border-b border-slate-100 pb-5">
+                <h3 className="text-xl font-bold tracking-tight text-slate-900">
+                  Envíanos un mensaje
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Cuéntanos brevemente qué necesitas construir o mejorar.
+                </p>
+              </div>
               <ContactForm
                 successMessage={contact.formSuccessMessage ?? undefined}
                 contactEmail={cleanEmail}
+                hasOpenedPolicy={hasOpenedPolicy}
                 onOpenPrivacyPolicy={onOpenPrivacyPolicy}
               />
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -5,6 +5,8 @@ export const COOKIE_CONSENT_EVENT = "cfmc-cookie-consent-change";
 export const COOKIE_CONSENT_UNSET = "__unset__";
 export const COOKIE_CONSENT_SERVER = "__server__";
 
+const MAX_STORAGE_PAYLOAD_LENGTH = 512;
+
 export type CookiePreferences = {
   necessary: true;
   analytics: boolean;
@@ -16,7 +18,9 @@ export type CookiePreferences = {
 export function readCookieConsentRaw(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
+    const raw = window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
+    if (!raw || raw.length > MAX_STORAGE_PAYLOAD_LENGTH) return null;
+    return raw;
   } catch {
     return null;
   }
@@ -25,7 +29,12 @@ export function readCookieConsentRaw(): string | null {
 export function parseCookieConsent(
   raw: string | null
 ): CookiePreferences | null {
-  if (!raw || raw === COOKIE_CONSENT_UNSET || raw === COOKIE_CONSENT_SERVER) {
+  if (
+    !raw ||
+    raw === COOKIE_CONSENT_UNSET ||
+    raw === COOKIE_CONSENT_SERVER ||
+    raw.length > MAX_STORAGE_PAYLOAD_LENGTH
+  ) {
     return null;
   }
   try {
@@ -37,6 +46,7 @@ export function parseCookieConsent(
       typeof record.analytics !== "boolean" ||
       typeof record.marketing !== "boolean" ||
       typeof record.updatedAt !== "string" ||
+      record.updatedAt.length > 40 ||
       record.version !== COOKIE_CONSENT_VERSION
     ) {
       return null;
@@ -91,6 +101,16 @@ export function saveCookieConsent(selection: {
   }
 
   return preferences;
+}
+
+export function resetCookieConsent(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(COOKIE_CONSENT_STORAGE_KEY);
+  } catch {
+    // Ignoramos bloqueos de almacenamiento privado.
+  }
+  window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT));
 }
 
 export function subscribeCookieConsent(

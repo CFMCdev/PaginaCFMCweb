@@ -12,13 +12,19 @@ import type {
 import type { ServiceNode } from "@/lib/tina";
 import { Header } from "./Header";
 import { Hero } from "./Hero";
+import { TechMarquee } from "./TechMarquee";
 import { ServicesSection } from "./Services";
+import { ProcessSection } from "./ProcessSection";
 import { AboutSection } from "./About";
+import { ComplianceSection } from "./ComplianceSection";
+import { FaqSection } from "./FaqSection";
 import { ContactSection } from "./Contact";
 import { Footer } from "./Footer";
 import { CookieBanner } from "./CookieBanner";
 import { PrivacyPolicyModal } from "./PrivacyPolicyModal";
 import { TermsModal } from "./TermsModal";
+import { TechRain } from "./TechRain";
+import { sanitizeImageSrc } from "@/lib/security";
 
 type TinaProps<T> = {
   query: string;
@@ -36,6 +42,12 @@ export default function HomePage(props: {
   services: TinaProps<ServicesConnectionQuery>;
 }) {
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [hasOpenedPolicy, setHasOpenedPolicy] = useState(false);
+
+  const openPrivacyPolicy = () => {
+    setHasOpenedPolicy(true);
+    setActiveModal("privacy");
+  };
 
   const { data: settingsData } = useTina({
     query: props.settings.query,
@@ -67,8 +79,25 @@ export default function HomePage(props: {
     .map((edge) => edge?.node)
     .filter((node): node is NonNullable<ServiceNode> => node != null);
 
+  const floatingLogoSrc =
+    sanitizeImageSrc(settingsData.settings.logo) ?? "/uploads/cfmc-logo.jpg";
+
   return (
     <>
+      <TechRain brandLogoSrc={floatingLogoSrc} />
+      <a
+        href="#inicio"
+        title={`Volver al inicio — ${settingsData.settings.siteName.trim()}`}
+        aria-label={`Volver al inicio — ${settingsData.settings.siteName.trim()}`}
+        className="animate-float-slow fixed bottom-5 left-5 z-40 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[#04231c] shadow-lg shadow-emerald-950/30 ring-2 ring-emerald-500/50 transition-all duration-200 hover:scale-110 hover:ring-emerald-400"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={floatingLogoSrc}
+          alt={`Logo ${settingsData.settings.siteName.trim()}`}
+          className="h-full w-full object-cover"
+        />
+      </a>
       <Header
         siteName={settingsData.settings.siteName}
         logo={settingsData.settings.logo}
@@ -76,16 +105,25 @@ export default function HomePage(props: {
       />
       <main className="flex-1">
         <Hero home={homeData.home} />
+        <TechMarquee />
         <ServicesSection services={services} />
+        <ProcessSection />
         <AboutSection about={aboutData.about} />
+        <ComplianceSection
+          onOpenPrivacyPolicy={openPrivacyPolicy}
+          onOpenTerms={() => setActiveModal("terms")}
+          onOpenCookiePreferences={() => setActiveModal("cookies")}
+        />
+        <FaqSection />
         <ContactSection
           contact={contactData.contact}
-          onOpenPrivacyPolicy={() => setActiveModal("privacy")}
+          hasOpenedPolicy={hasOpenedPolicy}
+          onOpenPrivacyPolicy={openPrivacyPolicy}
         />
       </main>
       <Footer
         settings={settingsData.settings}
-        onOpenPrivacyPolicy={() => setActiveModal("privacy")}
+        onOpenPrivacyPolicy={openPrivacyPolicy}
         onOpenTerms={() => setActiveModal("terms")}
         onOpenCookiePreferences={() => setActiveModal("cookies")}
       />
@@ -96,7 +134,7 @@ export default function HomePage(props: {
         onClosePreferences={() =>
           setActiveModal((current) => (current === "cookies" ? null : current))
         }
-        onOpenPrivacyPolicy={() => setActiveModal("privacy")}
+        onOpenPrivacyPolicy={openPrivacyPolicy}
       />
 
       {activeModal === "privacy" ? (

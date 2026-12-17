@@ -80,7 +80,7 @@ Abrí [http://localhost:3000](http://localhost:3000). TinaCMS levanta además su
 
 ## Formulario de contacto
 
-Los mensajes llegan al correo **cfmcwebcompany@gmail.com** a través de [Formspree](https://formspree.io).
+Los mensajes llegan al correo **contactocfmcweb@gmail.com** a través de [Formspree](https://formspree.io).
 
 1. Creá una cuenta gratis en Formspree usando ese correo.
 2. Creá un formulario nuevo; Formspree te da un ID (aparece en la URL: `https://formspree.io/f/ABC123xyz`).
@@ -92,7 +92,7 @@ Los mensajes llegan al correo **cfmcwebcompany@gmail.com** a través de [Formspr
 
 4. Reiniciá el servidor de desarrollo.
 
-Mientras esa variable no esté definida, el formulario abre el cliente de correo del visitante con destino al correo configurado en TinaCMS (`cfmcwebcompany@gmail.com`, funciona como respaldo sin configuración).
+Mientras esa variable no esté definida, el formulario abre el cliente de correo del visitante con destino al correo configurado en TinaCMS (`contactocfmcweb@gmail.com`, funciona como respaldo sin configuración).
 
 > Nota: el plan gratuito de Formspree envía copias de cada envío para activar el formulario. La primera vez que llegue un mensaje hay que confirmar el correo.
 

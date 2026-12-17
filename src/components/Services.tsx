@@ -1,6 +1,7 @@
 "use client";
 
 import { TinaField } from "./TinaField";
+import { Reveal } from "./Reveal";
 import type { ServiceNode } from "@/lib/tina";
 
 const icons: Record<string, React.ReactNode> = {
@@ -68,7 +69,7 @@ function ServiceIcon({ name }: { name?: string | null }) {
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"
-      strokeWidth={1.5}
+      strokeWidth={1.6}
       stroke="currentColor"
       className="h-6 w-6"
       aria-hidden
@@ -80,82 +81,135 @@ function ServiceIcon({ name }: { name?: string | null }) {
 
 export function ServicesSection({ services }: { services: ServiceNode[] }) {
   return (
-    <section id="servicios" className="bg-white py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="max-w-2xl">
-          <span className="text-sm font-semibold uppercase tracking-widest text-emerald-600">
-            Nuestros Servicios
-          </span>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-            ¿Qué ofrecemos?
-          </h2>
-          <p className="mt-4 text-lg text-gray-600">
-            Soluciones tecnológicas integrales para llevar tu empresa al
-            siguiente nivel.
-          </p>
-        </div>
+    <section
+      id="servicios"
+      className="border-t border-emerald-950/6 bg-white py-20 sm:py-28"
+    >
+      <div className="relative z-20 mx-auto max-w-6xl px-6">
+        <Reveal>
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
+              Nuestros Servicios
+            </span>
+            <h2 className="mt-4 text-3xl font-bold tracking-[-0.025em] text-slate-950 sm:text-4xl">
+              Soluciones diseñadas para impulsar tu empresa
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-slate-600">
+              Combinamos ingeniería moderna, diseño limpio y acompañamiento
+              cercano para entregar resultados concretos en cada etapa.
+            </p>
+          </div>
+        </Reveal>
 
         <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => {
+          {services.map((service, index) => {
             if (!service) return null;
+            const orderLabel = String(index + 1).padStart(2, "0");
+
             return (
-              <TinaField
-                key={service.id}
-                data={service}
-                className="h-full"
-              >
+              <Reveal key={service.id} delay={index * 70} className="h-full">
+                <TinaField data={service} className="h-full">
                 <article
-                  className={`group relative flex h-full flex-col rounded-xl border p-7 transition-all duration-300 hover:-translate-y-1 ${
+                  className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1.5 ${
                     service.featured
-                      ? "border-emerald-200 bg-gradient-to-b from-emerald-50 to-white shadow-lg shadow-emerald-600/5"
-                      : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-md"
+                      ? "border-emerald-300/90 bg-gradient-to-b from-emerald-50/70 via-white to-white shadow-lg shadow-emerald-900/[0.06] hover:shadow-xl hover:shadow-emerald-900/[0.1]"
+                      : "border-slate-200/90 bg-white shadow-xs hover:border-emerald-200 hover:shadow-xl hover:shadow-emerald-950/[0.06]"
                   }`}
                 >
                   {service.featured ? (
-                    <span className="absolute right-5 top-5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                      Destacado
-                    </span>
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500"
+                    />
                   ) : null}
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-100">
-                    <ServiceIcon name={service.icon} />
+
+                  <div className="flex items-start justify-between gap-4">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-300 ${
+                        service.featured
+                          ? "bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-700/25"
+                          : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 group-hover:bg-gradient-to-br group-hover:from-emerald-600 group-hover:to-teal-700 group-hover:text-white group-hover:ring-transparent"
+                      }`}
+                    >
+                      <ServiceIcon name={service.icon} />
+                    </div>
+
+                    {service.featured ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-100/90 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                        Destacado
+                      </span>
+                    ) : (
+                      <span className="font-mono text-xs font-medium text-slate-400">
+                        {orderLabel}
+                      </span>
+                    )}
                   </div>
-                  <h3 className="mt-5 text-xl font-semibold text-gray-900">
+
+                  <h3 className="mt-6 text-xl font-bold tracking-tight text-slate-900">
                     {service.title}
                   </h3>
+
                   {service.description ? (
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-gray-600">
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">
                       {service.description}
                     </p>
                   ) : null}
+
                   {service.features && service.features.length > 0 ? (
-                    <ul className="mt-5 space-y-2 border-t border-gray-100 pt-5">
+                    <ul className="mt-6 space-y-2.5 border-t border-slate-100 pt-5">
                       {service.features.map((feature, i) =>
                         feature ? (
                           <li
                             key={i}
-                            className="flex items-start gap-2 text-sm text-gray-700"
+                            className="flex items-start gap-2.5 text-sm text-slate-700"
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              viewBox="0 0 20 20"
-                              fill="currentColor"
-                              className="mt-0.5 h-4 w-4 flex-none text-emerald-500"
-                              aria-hidden
-                            >
-                              <path
-                                fillRule="evenodd"
-                                d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
-                                clipRule="evenodd"
-                              />
-                            </svg>
-                            {feature}
+                            <span className="mt-0.5 flex h-4 w-4 flex-none items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                                className="h-3 w-3"
+                                aria-hidden
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </span>
+                            <span>{feature}</span>
                           </li>
                         ) : null
                       )}
                     </ul>
                   ) : null}
+
+                  <div className="mt-6 pt-2">
+                    <a
+                      href="#contacto"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 transition-colors hover:text-emerald-800"
+                    >
+                      Consultar por este servicio
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </a>
+                  </div>
                 </article>
-              </TinaField>
+                </TinaField>
+              </Reveal>
             );
           })}
         </div>
