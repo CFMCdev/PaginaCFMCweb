@@ -1,6 +1,6 @@
 {
-  "name": "webcfmc",
-  "compatibility_date": "2026-12-15",
+  "name": "paginacfmcweb",
+  "compatibility_date": "2026-12-16",
   "assets": {
     "directory": "./out"
   }
