@@ -24,6 +24,7 @@ import { CookieBanner } from "./CookieBanner";
 import { PrivacyPolicyModal } from "./PrivacyPolicyModal";
 import { TermsModal } from "./TermsModal";
 import { TechRain } from "./TechRain";
+import { OficinaChatWidget } from "./OficinaChatWidget";
 import { sanitizeImageSrc } from "@/lib/security";
 
 type TinaProps<T> = {
@@ -127,6 +128,8 @@ export default function HomePage(props: {
         onOpenTerms={() => setActiveModal("terms")}
         onOpenCookiePreferences={() => setActiveModal("cookies")}
       />
+
+      <OficinaChatWidget />
 
       <CookieBanner
         preferencesOpen={activeModal === "cookies"}

@@ -8,16 +8,48 @@ import {
 } from "@/lib/cookieConsent";
 import {
   isValidEmail,
-  isValidFormspreeId,
   normalizeMultiline,
   stripControlChars,
 } from "@/lib/security";
+import { OficinaApiError, submitWebContact } from "@/lib/oficina";
 
-const RAW_FORMSPREE_ID = process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim();
-const FORMSPREE_ID = isValidFormspreeId(RAW_FORMSPREE_ID)
-  ? RAW_FORMSPREE_ID
-  : undefined;
 const DEFAULT_CONTACT_EMAIL = "contactocfmcweb@gmail.com";
+const DAILY_CONTACT_LIMIT = 2;
+const DAILY_CONTACT_KEY = "cfmc_contact_daily_v1";
+
+function getChileDateKey(): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Santiago",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function getTodayContactCount(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const raw = window.localStorage.getItem(DAILY_CONTACT_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw) as { date?: string; count?: number };
+    return parsed.date === getChileDateKey() ? Number(parsed.count || 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function incrementTodayContactCount(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const date = getChileDateKey();
+    const next = getTodayContactCount() + 1;
+    window.localStorage.setItem(
+      DAILY_CONTACT_KEY,
+      JSON.stringify({ date, count: next })
+    );
+  } catch {}
+}
 
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 160;
@@ -139,6 +171,13 @@ export function ContactForm({
       return;
     }
 
+    if (getTodayContactCount() >= DAILY_CONTACT_LIMIT) {
+      setError(
+        `Ya alcanzaste el límite de ${DAILY_CONTACT_LIMIT} mensajes diarios desde el formulario web. Si necesitas comunicarte urgente, escríbenos por WhatsApp o a ${resolvedEmail}.`
+      );
+      return;
+    }
+
     const now = Date.now();
     if (now - lastSubmitAtRef.current < SUBMIT_COOLDOWN_MS) {
       setError(
@@ -190,32 +229,13 @@ export function ContactForm({
     setError("");
     setStatus("sending");
 
-    if (!FORMSPREE_ID) {
-      lastSubmitAtRef.current = now;
-      window.location.href = buildMailtoUrl(
-        resolvedEmail,
-        cleanName,
-        cleanEmail,
-        cleanMessage,
-        audit
-      );
-      setStatus("success");
-      return;
-    }
-
     try {
-      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          _subject: `Nueva consulta web CFMC — ${cleanName}`,
-          _replyto: cleanEmail,
-          nombre: cleanName,
-          email: cleanEmail,
-          mensaje: cleanMessage,
+      await submitWebContact({
+        name: cleanName,
+        email: cleanEmail,
+        message: cleanMessage,
+        website,
+        consent: {
           aceptoPoliticaPrivacidad: "Sí",
           abrioPoliticaPrivacidad: audit.openedPolicy
             ? "Sí (abrió el documento)"
@@ -225,17 +245,34 @@ export function ContactForm({
           fechaHoraConsentimientoChile: audit.timestampChile,
           fechaConsentimientoUTC: audit.timestampIso,
           versionPolitica: audit.policyVersion,
-          _gotcha: website,
-        }),
+        },
       });
 
-      if (!res.ok) throw new Error("Formspree respondió con error");
       lastSubmitAtRef.current = now;
+      incrementTodayContactCount();
       setStatus("success");
-    } catch {
+    } catch (err) {
       setStatus("error");
+      if (err instanceof OficinaApiError && err.status >= 400 && err.status < 500) {
+        if (err.status === 429) {
+          incrementTodayContactCount();
+        }
+        setError(err.message);
+        return;
+      }
+      // Respaldo: abrir cliente de correo solo si la Oficina IA no esta accesible en ese instante
       setError(
-        `No pudimos enviar tu mensaje. Intenta nuevamente o escríbenos directamente a ${resolvedEmail}.`
+        `No pudimos conectar con el servidor en este momento. Intenta nuevamente, escríbenos por el Chat IA o directamente a ${resolvedEmail}.`
+      );
+      window.open(
+        buildMailtoUrl(
+          resolvedEmail,
+          cleanName,
+          cleanEmail,
+          cleanMessage,
+          audit
+        ),
+        "_self"
       );
     }
   }

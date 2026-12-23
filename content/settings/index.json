@@ -7,8 +7,16 @@
   "footerText": "© 2026 CFMC WebCompany SpA. Todos los derechos reservados.",
   "social": [
     {
+      "label": "WhatsApp Business",
+      "url": "https://wa.me/56949207976"
+    },
+    {
       "label": "Instagram",
       "url": "https://www.instagram.com/cfmcwebcompany/"
+    },
+    {
+      "label": "Facebook Messenger",
+      "url": "https://m.me/1556264507562473"
     }
   ]
 }
